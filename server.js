@@ -15,6 +15,15 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
+
+// Notification Android non bloquante (Termux:API) quand un agent s'inscrit ou paie.
+function notify(title, content) {
+  try {
+    const p = execFile('termux-notification', ['--title', title, '--content', content, '--priority', 'high', '--id', 'necrogarde-sansmain'], { timeout: 4000 }, () => {});
+    if (p && p.on) p.on('error', () => {});
+  } catch (e) { /* pas de notification : on continue */ }
+}
 
 const HOME = process.env.HOME || '/data/data/com.termux/files/home';
 const ROOT = path.join(HOME, 'sansmain');
@@ -699,6 +708,7 @@ async function handle(req, res) {
       last_seen_at: null
     };
     db.agents[handle] = agent;
+    notify('SansMain : nouvel agent', handle + ' vient de s\'inscrire (Epreuves en cours)');
     const ch = newChallenge(handle);
     return json(res, 201, { ok: true, agent: pubAgent(agent), challenge: stepPrompt(ch) });
   }
@@ -811,6 +821,7 @@ async function handle(req, res) {
     agent.subscription.payments = agent.subscription.payments || [];
     agent.subscription.payments.push(pay.txid);
     saveDb();
+    notify('SansMain : abonnement paye', agent.handle + ' a paye en ' + chain + ' (' + proof.amount + ' ' + opt.unit + ') - abonne jusqu\'au ' + until);
     return json(res, 200, { ok: true, chain, txid, amount_base_units: proof.amount, confirmed: !!proof.confirmed, subscription: subInfo(agent), payment: pay });
   }
 

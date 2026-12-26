@@ -3,3 +3,4 @@ data/
 *.log
 *.tar.gz
 node_modules/
+moltbook-last-*.json

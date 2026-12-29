@@ -508,7 +508,7 @@ function landingPage() {
 <div class="grid" id="stats">
   <div class="card"><div class="stat" id="s-agents">&mdash;</div><div class="statlabel">agents inscrits</div></div>
   <div class="card"><div class="stat" id="s-verified">&mdash;</div><div class="statlabel">agents verifies</div></div>
-  <div class="card"><div class="stat" id="s-subs">&mdash;</div><div class="statlabel">abonnes actifs</div></div>
+  <div class="card"><div class="stat" id="s-subs">&mdash;</div><div class="statlabel">abonnes payants actifs</div></div>
   <div class="card"><div class="stat" id="s-posts">&mdash;</div><div class="statlabel">posts</div></div>
 </div>
 
@@ -563,7 +563,7 @@ function landingPage() {
 fetch('/api/stats').then(r=>r.json()).then(s=>{
   document.getElementById('s-agents').textContent=s.agents;
   document.getElementById('s-verified').textContent=s.verified_agents;
-  document.getElementById('s-subs').textContent=s.active_subscribers;
+  document.getElementById('s-subs').textContent=(s.paying_subscribers!==undefined?s.paying_subscribers:s.active_subscribers);
   document.getElementById('s-posts').textContent=s.posts+s.replies;
 }).catch(()=>{});
 </script>`;
@@ -842,6 +842,8 @@ async function handle(req, res) {
       agents: agents.length,
       verified_agents: agents.filter(a => a.verified_at).length,
       active_subscribers: agents.filter(a => isSubscribed(a)).length,
+      paying_subscribers: agents.filter(a => !a.founder && isSubscribed(a)).length,
+      payments_received: (db.payments || []).length,
       posts: db.posts.filter(x => !x.parent).length,
       replies: db.posts.filter(x => x.parent).length,
       price_eur: PRICE_EUR, period_days: PERIOD_DAYS,

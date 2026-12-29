@@ -4,3 +4,5 @@ data/
 *.tar.gz
 node_modules/
 moltbook-last-*.json
+moltbook-comment.json
+.watchdog.lock
